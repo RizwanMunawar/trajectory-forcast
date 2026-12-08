@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--conf", type=float)
     parser.add_argument("--history", type=int)
     parser.add_argument("--forecast_steps", type=int)
+    parser.add_argument("--forecast_seconds", type=float, help="Prediction horizon in seconds; overrides forecast_steps.")
     parser.add_argument("--process_noise", type=float)
     parser.add_argument("--measurement_noise", type=float)
     parser.add_argument(
@@ -71,6 +72,10 @@ def main():
         config.history = args.history
     if args.forecast_steps is not None:
         config.forecast_steps = args.forecast_steps
+    if args.forecast_seconds is not None:
+        config.forecast_seconds = args.forecast_seconds
+    elif args.forecast_steps is not None:
+        config.forecast_seconds = None
     if args.process_noise is not None:
         config.process_noise = args.process_noise
     if args.measurement_noise is not None:

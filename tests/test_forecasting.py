@@ -30,6 +30,23 @@ class ForecastTests(unittest.TestCase):
         self.assertEqual(tuned.confidence_floor, 0.2)
         self.assertEqual(tuned.confidence_exponent, 2.0)
 
+    def test_time_based_horizon_and_legacy_default(self):
+        self.assertEqual(ForecastConfig().resolve_forecast_steps(60), 35)
+        config = ForecastConfig(forecast_seconds=1.5)
+        self.assertEqual(config.resolve_forecast_steps(20), 30)
+        self.assertEqual(config.resolve_forecast_steps(60), 90)
+        for value in (0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                ForecastConfig(forecast_seconds=value)
+
+    def test_invalid_motion_configuration(self):
+        for kwargs in (
+            {"history": 1}, {"forecast_steps": 0}, {"measurement_noise": 0},
+            {"process_noise": -1}, {"max_gap_frames": -1}, {"min_speed": -1},
+        ):
+            with self.assertRaises(ValueError):
+                ForecastConfig(**kwargs)
+
     def test_high_confidence_detection_is_trusted_more(self):
         high = KalmanTrajectory(0, 0, 0.1, 1.0, 10.0)
         low = KalmanTrajectory(0, 0, 0.1, 1.0, 10.0)

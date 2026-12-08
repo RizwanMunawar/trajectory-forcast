@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
+import math
+
 import yaml
 
 
@@ -40,8 +42,28 @@ class ForecastConfig:
     font_thickness: Optional[int] = None
     padding: Optional[int] = None
 
+    forecast_seconds: Optional[float] = None
+
+    def resolve_forecast_steps(self, fps: float) -> int:
+        """Resolve a time horizon while preserving the legacy frame-based default."""
+        if not math.isfinite(fps) or fps <= 0:
+            raise ValueError("fps must be finite and positive")
+        return self.forecast_steps if self.forecast_seconds is None else max(1, round(fps * self.forecast_seconds))
+
     def __post_init__(self):
         """Validate settings and apply the default class list."""
+        if self.forecast_seconds is not None and (not math.isfinite(self.forecast_seconds) or self.forecast_seconds <= 0):
+            raise ValueError("forecast_seconds must be finite and positive")
+        if self.forecast_steps < 1 or self.min_points < 2 or self.history < self.min_points:
+            raise ValueError("Require forecast_steps >= 1 and history >= min_points >= 2")
+        if self.max_gap_frames < 0:
+            raise ValueError("max_gap_frames must be non-negative")
+        if not math.isfinite(self.process_noise) or self.process_noise < 0:
+            raise ValueError("process_noise must be finite and non-negative")
+        if not math.isfinite(self.measurement_noise) or self.measurement_noise <= 0:
+            raise ValueError("measurement_noise must be finite and positive")
+        if not math.isfinite(self.min_speed) or self.min_speed < 0:
+            raise ValueError("min_speed must be finite and non-negative")
         if self.classes is None:
             self.classes = [0, 2, 5, 6, 7]
         if not 0.0 < self.confidence_floor <= 1.0:
