@@ -19,8 +19,8 @@ class KalmanTrajectory:
         self.confidence_exponent = float(confidence_exponent)
         if not 0.0 < self.confidence_floor <= 1.0:
             raise ValueError("confidence_floor must be in (0, 1]")
-        if self.confidence_exponent < 0.0:
-            raise ValueError("confidence_exponent must be non-negative")
+        if not np.isfinite(self.confidence_exponent) or self.confidence_exponent < 0.0:
+            raise ValueError("confidence_exponent must be finite and non-negative")
         dt2 = self.dt * self.dt
 
         # State: [x, y, vx, vy, ax, ay].
