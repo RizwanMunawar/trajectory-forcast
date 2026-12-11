@@ -52,6 +52,10 @@ class ForecastConfig:
 
     def __post_init__(self):
         """Validate settings and apply the default class list."""
+        if not math.isfinite(self.conf) or not 0 <= self.conf <= 1:
+            raise ValueError("conf must be between 0 and 1")
+        if self.imgsz is not None and (isinstance(self.imgsz, bool) or not isinstance(self.imgsz, int) or self.imgsz <= 0):
+            raise ValueError("imgsz must be a positive integer")
         if self.forecast_seconds is not None and (not math.isfinite(self.forecast_seconds) or self.forecast_seconds <= 0):
             raise ValueError("forecast_seconds must be finite and positive")
         if self.forecast_steps < 1 or self.min_points < 2 or self.history < self.min_points:
@@ -68,8 +72,8 @@ class ForecastConfig:
             self.classes = [0, 2, 5, 6, 7]
         if not 0.0 < self.confidence_floor <= 1.0:
             raise ValueError("confidence_floor must be in (0, 1]")
-        if self.confidence_exponent < 0.0:
-            raise ValueError("confidence_exponent must be non-negative")
+        if not math.isfinite(self.confidence_exponent) or self.confidence_exponent < 0.0:
+            raise ValueError("confidence_exponent must be finite and non-negative")
 
     @classmethod
     def from_yaml(cls, path: str) -> "ForecastConfig":
@@ -83,6 +87,10 @@ class ForecastConfig:
         """
         with open(path, "r") as f:
             data = yaml.safe_load(f)
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            raise ValueError("Configuration YAML must contain a mapping of settings")
         return cls(**data)
 
     def resolve_visuals(self, width: int, height: int) -> None:
