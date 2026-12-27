@@ -145,7 +145,35 @@ def run_inference(
                         continue
 
                     if draw:
-                        bbox_color = colors(cls, True)                        label = f"#{tid}"                        cv2.rectangle(frame, (x1, y1), (x2, y2), bbox_color, config.line_thickness)                        tw, th = cv2.getTextSize(                            label, 0, config.font_scale, config.font_thickness                        )[0]                        rect_w, rect_h = tw + 2 * config.padding, th + 2 * config.padding                        cv2.rectangle(                            frame, (x1, y1), (x1 + rect_w, y1 + rect_h), bbox_color, -1                        )                        text_x, text_y = x1 + (rect_w - tw) // 2, y1 + (rect_h + th) // 2                        cv2.putText(                            frame,                            label,                            (text_x, text_y),                            cv2.FONT_HERSHEY_SIMPLEX,                            config.font_scale,                            ann.get_txt_color(bbox_color),                            config.font_thickness,                            cv2.LINE_AA,                        )                        past_pts = clamp_points(                            list(tracker_manager.history[tid]), width, height                        )                        draw_polyline(frame, past_pts, bbox_color, config.line_thickness)
+                        bbox_color = colors(cls, True)
+                        label = f"#{tid}"
+
+                        cv2.rectangle(frame, (x1, y1), (x2, y2), bbox_color, config.line_thickness)
+
+                        tw, th = cv2.getTextSize(
+                            label, 0, config.font_scale, config.font_thickness
+                        )[0]
+                        rect_w, rect_h = tw + 2 * config.padding, th + 2 * config.padding
+                        cv2.rectangle(
+                            frame, (x1, y1), (x1 + rect_w, y1 + rect_h), bbox_color, -1
+                        )
+                        text_x, text_y = x1 + (rect_w - tw) // 2, y1 + (rect_h + th) // 2
+                        cv2.putText(
+                            frame,
+                            label,
+                            (text_x, text_y),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            config.font_scale,
+                            ann.get_txt_color(bbox_color),
+                            config.font_thickness,
+                            cv2.LINE_AA,
+                        )
+
+                        past_pts = clamp_points(
+                            list(tracker_manager.history[tid]), width, height
+                        )
+                        draw_polyline(frame, past_pts, bbox_color, config.line_thickness)
+
                     if len(tracker_manager.history[tid]) >= config.min_points:
                         vx, vy = kf.velocity()
                         if np.hypot(vx, vy) > config.min_speed:
