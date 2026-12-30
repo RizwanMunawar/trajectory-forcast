@@ -47,8 +47,18 @@ jobs:
       - name: Upgrade pip
         run: python -m pip install --upgrade pip
 
+      # Torch 2.2.2 is the last official Intel macOS build and needs NumPy 1.x.
+      # OpenCV 4.12+ requires NumPy 2 on these Python versions.
+      - name: Install trajectory-forecast editable (Intel macOS)
+        if: matrix.os == 'macos-15-intel'
+        run: python -m pip install -e . "numpy>=1.26,<2" "opencv-python<4.12"
+
       - name: Install trajectory-forecast editable
-        run: pip install -e .
+        if: matrix.os != 'macos-15-intel'
+        run: python -m pip install -e .
+
+      - name: Verify PyTorch and NumPy interoperability
+        run: python -c "import numpy as np, torch; assert torch.from_numpy(np.zeros(1, dtype=np.float32)).numpy().shape == (1,)"
 
       - name: Install lint tools
         run: pip install flake8
